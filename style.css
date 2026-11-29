@@ -1,0 +1,249 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #121212;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ================= PURE CSS AGE VERIFICATION POPUP ================= */
+.age-toggle {
+    display: none;
+}
+
+.age-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    padding: 20px;
+}
+
+#ageVerifiedToggle:checked ~ .age-overlay {
+    display: none;
+}
+
+body:has(#ageVerifiedToggle:checked) {
+    overflow: auto;
+}
+
+#underageToggle:checked ~ .age-overlay .question-box {
+    display: none;
+}
+
+#underageToggle:checked ~ .age-overlay .denied-box {
+    display: block;
+}
+
+.age-modal {
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+    border-radius: 14px;
+    max-width: 460px;
+    width: 100%;
+    padding: 36px 30px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.age-logo {
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: -1px;
+    margin-bottom: 18px;
+}
+
+.age-badge {
+    display: inline-block;
+    background-color: rgba(255, 153, 0, 0.15);
+    color: #ff9900;
+    border: 1px solid #ff9900;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+}
+
+.age-modal h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+    color: #ffffff;
+}
+
+.age-modal p {
+    font-size: 0.92rem;
+    color: #aaaaaa;
+    line-height: 1.5;
+    margin-bottom: 26px;
+}
+
+.age-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn-continue,
+.btn-underage,
+.btn-leave {
+    display: block;
+    width: 100%;
+    user-select: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-continue {
+    background-color: #ff9900;
+    color: #000000;
+    padding: 13px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-continue:hover {
+    background-color: #e68a00;
+    transform: translateY(-1px);
+}
+
+.btn-underage {
+    background-color: #262626;
+    color: #cccccc;
+    border: 1px solid #3a3a3a;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-underage:hover {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+.denied-box {
+    display: none;
+}
+
+.denied-box h2 {
+    color: #ff4d4d;
+}
+
+.btn-leave {
+    background-color: #ff4d4d;
+    color: #ffffff;
+    padding: 13px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-leave:hover {
+    background-color: #e03e3e;
+}
+
+/* ================= MAIN HEADER ================= */
+header {
+    padding: 16px 28px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #161616;
+    border-bottom: 1px solid #222222;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.menu-btn {
+    background-color: #1e1e1e;
+    border: 1px solid #333333;
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.menu-btn:hover {
+    border-color: #ff9900;
+    color: #ff9900;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: bold;
+    letter-spacing: -1px;
+}
+
+.ronnie {
+    color: #ffffff;
+    margin-right: 4px;
+}
+
+.hub {
+    background-color: #ff9900;
+    color: #000000;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    width: 320px;
+    background-color: #1e1e1e;
+    border: 1px solid #333333;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.search-bar:focus-within {
+    border-color: #ff9900;
+}
+
+.search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 9px 15px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.search-bar button {
+    background-color: #ff9900;
+    color: #000000;
+    border: none;
+    padding: 9px 16px;
+    font-weight: bold;

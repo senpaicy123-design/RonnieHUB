@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RonnieHUB</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ================= PURE CSS AGE VERIFICATION POPUP ================= */
+        .age-toggle {
+            display: none;
+        }
+
+        .age-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            padding: 20px;
+        }
+
+        #ageVerifiedToggle:checked ~ .age-overlay {
+            display: none;
+        }
+
+        body:has(#ageVerifiedToggle:checked) {
+            overflow: auto;
+        }
+
+        #underageToggle:checked ~ .age-overlay .question-box {
+            display: none;
+        }
+
+        #underageToggle:checked ~ .age-overlay .denied-box {
+            display: block;
+        }
+
+        .age-modal {
+            background-color: #1a1a1a;
+            border: 1px solid #333333;
+            border-radius: 14px;
+            max-width: 460px;
+            width: 100%;
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .age-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: -1px;
+            margin-bottom: 18px;
+        }
+
+        .age-badge {
+            display: inline-block;
+            background-color: rgba(255, 153, 0, 0.15);
+            color: #ff9900;
+            border: 1px solid #ff9900;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        .age-modal h2 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .age-modal p {
+            font-size: 0.92rem;
+            color: #aaaaaa;
+            line-height: 1.5;
+            margin-bottom: 26px;
+        }
+
+        .age-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-continue,
+        .btn-underage,
+        .btn-leave {
+            display: block;
+            width: 100%;
+            user-select: none;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-continue {
+            background-color: #ff9900;
+            color: #000000;
+            padding: 13px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+        }
+
+        .btn-continue:hover {
+            background-color: #e68a00;
+        }
+
+        .btn-underage {
+            background-color: #262626;
+            color: #cccccc;
+            border: 1px solid #3a3a3a;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .btn-underage:hover {
+            background-color: #333333;
+            color: #ffffff;
+        }
+
+        .denied-box {
+            display: none;
+        }
+
+        .denied-box h2 {
+            color: #ff4d4d;
+        }
+
+        .btn-leave {
+            background-color: #ff4d4d;
+            color: #ffffff;
+            padding: 13px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+        }
+
+        /* ================= MAIN HEADER ================= */
+        header {
+            padding: 16px 28px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #161616;
+            border-bottom: 1px solid #222222;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-btn {
+            background-color: #1e1e1e;
+            border: 1px solid #333333;
+            color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .menu-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: -1px;
+            cursor: pointer;
+        }
+
+        .ronnie {
+            color: #ffffff;
+            margin-right: 4px;
+        }
+
+        .hub {
+            background-color: #ff9900;
+            color: #000000;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            width: 320px;
+            background-color: #1e1e1e;
+            border: 1px solid #333333;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .search-bar:focus-within {
+            border-color: #ff9900;
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 9px 15px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .search-bar button {
+            background-color: #ff9900;
+            color: #000000;
+            border: none;
+            padding: 9px 16px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* ================= SIDEBAR + MAIN WRAPPER ================= */
+        .page-wrapper {
+            flex: 1;
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 210px;
+            background-color: #161616;
+            border-right: 1px solid #222222;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: width 0.25s ease, padding 0.25s ease;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            padding: 20px 0;
+            border-right: none;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            color: #cccccc;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: #242424;
+            color: #ff9900;
+        }
+
+        .sidebar hr {
+            border: none;
+            border-top: 1px solid #262626;
+            margin: 8px 0;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 28px 50px;
+            gap: 22px;
+        }
+
+        .ad-container {
+            width: 100%;
+            background-color: #161616;
+            border: 1px solid #2c2c2c;
+            border-radius: 8px;
+            padding: 6px 10px 10px;
+            text-align: center;
+        }
+
+        .ad-label {
+            display: block;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777777;
+            margin-bottom: 5px;
+        }
+
+        .ad-content {
+            width: 100%;
+            height: 85px;
+            background-color: #000000;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .ad-content a {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: #ff9900;
+        }
+
+        .ad-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .section-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            margin-bottom: -6px;
+        }
+
+        .section-header h2 {
+            font-size: 1.2rem;
+            color: #ffffff;
+            border-left: 4px solid #ff9900;
+            padding-left: 10px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            width: 100%;
+        }
+
+        .video-card {
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(255, 153, 0, 0.2);
+        }
+
+        .media-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000000;
+            position: relative;
+        }
+
+        .media-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none; /* Clicking anywhere on the card opens the watch player */
+        }
+
+        .play-badge {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.78);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .video-info {
+            padding: 12px 14px;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f1f1f1;
+            margin-bottom: 4px;
+        }
+
+        .video-meta {
+            font-size: 0.8rem;
+            color: #888888;
+        }
+
+        /* ================= YOUTUBE-STYLE WATCH VIEW (IMAGE 2 REFERENCE) ================= */
+        .watch-view {
+            display: none;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .watch-view.active {
+            display: flex;
+        }
+
+        .back-btn {
+            align-self: flex-start;
+            background-color: #222222;
+            color: #ffffff;
+            border: 1px solid #383838;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .back-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        .player-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #000000;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+        }
+
+        .player-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            cursor: pointer;
+        }
+
+        /* Custom Bottom Control Bar (Red Scrub Bar + Pill Controls like Image 2) */
+        .player-controls {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 28px 16px 14px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: opacity 0.25s ease;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-track:hover {
+            height: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #ff0033;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: "";
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 13px;
+            height: 13px;
+            background-color: #ff0033;
+            border-radius: 50%;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls-left,
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ctrl-pill {
+            background-color: rgba(30, 30, 30, 0.82);
+            backdrop-filter: blur(6px);
+            border: none;
+            color: #ffffff;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 20px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .ctrl-pill:hover {
+            background-color: rgba(65, 65, 65, 0.92);
+        }
+
+        .ctrl-icon-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ctrl-icon-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .watch-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+
+        .watch-meta {
+            font-size: 0.9rem;
+            color: #999999;
+        }
+
+        @media (max-width: 950px) {
+            .video-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .header-left,
+            .search-bar {
+                width: 100%;
+            }
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PURE CSS AGE VERIFICATION POPUP -->
+    <input type="checkbox" id="ageVerifiedToggle" class="age-toggle">
+    <input type="checkbox" id="underageToggle" class="age-toggle">
+
+    <div class="age-overlay">
+        <div class="age-modal">
+            <div class="age-logo">
+                <span class="ronnie">Ronnie</span><span class="hub">HUB</span>
+            </div>
+
+            <div class="question-box">
+                <span class="age-badge">18+ MATURE CONTENT</span>
+                <h2>Are you 18 years old or above?</h2>
+                <p>
+                    This platform contains horror, gore scenes, and mature romantic themes intended strictly for viewers aged 18 and older. Please verify your age to proceed.
+                </p>
+                <div class="age-buttons">
+                    <label for="ageVerifiedToggle" class="btn-continue">I am 18 or older — Continue</label>
+                    <label for="underageToggle" class="btn-underage">I am under 18</label>
+                </div>
+            </div>
+
+            <div class="denied-box">
+                <span class="age-badge">ACCESS RESTRICTED</span>
+                <h2>Sorry, you must be 18+ to enter</h2>
+                <p>
+                    Because this app features horror, gore, and mature scenes, access is restricted to adults only. Please leave this page.
+                </p>
+                <a href="https://www.google.com" class="btn-leave">Leave Website</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header>
+        <div class="header-left">
+            <button type="button" class="menu-btn" id="menuBtn" title="Toggle Menu">&#9776;</button>
+            <h1 id="homeLogo"><span class="ronnie">Ronnie</span><span class="hub">HUB</span></h1>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search videos...">
+            <button type="button" id="searchBtn">Search</button>
+        </div>
+    </header>
+
+    <!-- SIDEBAR & MAIN CONTENT -->
+    <div class="page-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="active" id="navHome">🏠 Home</a>
+            <a href="#">🔥 Trending</a>
+            <a href="#">🎬 Videos</a>
+            <a href="#">📂 Categories</a>
+            <hr>
+            <a href="#">⭐ Favorites</a>
+            <a href="#">🕒 Watch Later</a>
+        </aside>
+
+        <main>
+            <!-- ================= YOUTUBE-STYLE WATCH VIEW (Opens when clicking any card) ================= -->
+            <section class="watch-view" id="watchView">
+                <button type="button" class="back-btn" id="backBtn">&#8592; Back to Videos</button>
+
+                <div class="player-box" id="playerBox">
+                    <video id="mainPlayer" playsinline></video>
+
+                    <div class="player-controls">
+                        <div class="progress-track" id="progressTrack">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+
+                        <div class="controls-row">
+                            <div class="controls-left">
+                                <button type="button" class="ctrl-pill" id="playPauseBtn">&#9654;</button>
+                                <button type="button" class="ctrl-pill" id="muteBtn">&#128266;</button>
+                                <div class="ctrl-pill" id="timeDisplay">0:00 / 0:00</div>
+                            </div>
+
+                            <div class="controls-right">
+                                <button type="button" class="ctrl-icon-btn" id="fullscreenBtn" title="Fullscreen">&#x26F6;</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="watch-title" id="watchTitle">Video Title</h2>
+                <div class="watch-meta" id="watchMeta">1.2K views • 2 days ago</div>
+            </section>
+
+            <!-- ================= HOME BROWSE VIEW ================= -->
+            <div id="browseView" style="display: flex; flex-direction: column; gap: 22px; width: 100%;">
+                <div class="ad-container">
+                    <span class="ad-label">Advertisement</span>
+                    <div class="ad-content">
+                        <a href="https://your-sponsor-link.com" target="_blank">
+                            <img src="ad-banner.jpg" alt="Advertisement">
+                        </a>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Featured Videos</h2>
+                </div>
+
+                <div class="video-grid">
+
+                    <!-- Card 1 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="my-cover.jpg">
+                                <source src="my-movie.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">ballpen ang pinasok imbis na bur4t</div>
+                            <div class="video-meta">1.2K views • 2 days ago</div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="oten.jpg">
+                                <source src="video2.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">Muntik na makaisa ang aking tropa :D</div>
+                            <div class="video-meta">3.4K views • 4 days ago</div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="asd.png">
+                                <source src="video3.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">Iniwan sya ni joyce kaya ako ang 2nd choice</div>
+                            <div class="video-meta">890 views • 1 week ago</div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="xwe.jpg">
+                                <source src="video4.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">bading badingan para maka pasa kay indae</div>
+                            <div class="video-meta">5.1K views • 1 week ago</div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="zzz.jpg">
+                                <source src="video5.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">Magaling mag story telling si tropa mong geraldine</div>
+                            <div class="video-meta">2.7K views • 2 weeks ago</div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="video-card">
+                        <div class="media-wrapper">
+                            <video muted preload="metadata" poster="aswes.jpg">
+                                <source src="video6.mp4" type="video/mp4">
+                            </video>
+                            <span class="play-badge">&#9654; Watch</span>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-title">Muntik na pumayag si bro sa alok ng isang kalbo na negro</div>
+                            <div class="video-meta">4.0K views • 2 weeks ago</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const ageCheckbox = document.getElementById('ageVerifiedToggle');
+            const menuBtn = document.getElementById('menuBtn');
+            const sidebar = document.getElementById('sidebar');
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+
+            const browseView = document.getElementById('browseView');
+            const watchView = document.getElementById('watchView');
+            const playerBox = document.getElementById('playerBox');
+            const mainPlayer = document.getElementById('mainPlayer');
+            const watchTitle = document.getElementById('watchTitle');
+            const watchMeta = document.getElementById('watchMeta');
+            const backBtn = document.getElementById('backBtn');
+            const homeLogo = document.getElementById('homeLogo');
+            const navHome = document.getElementById('navHome');
+
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const muteBtn = document.getElementById('muteBtn');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const progressTrack = document.getElementById('progressTrack');
+            const progressFill = document.getElementById('progressFill');
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+            try {
+                if (sessionStorage.getItem('ronniehub_verified') === 'true' && ageCheckbox) {
+                    ageCheckbox.checked = true;
+                }
+                if (ageCheckbox) {
+                    ageCheckbox.addEventListener('change', () => {
+                        if (ageCheckbox.checked) {
+                            sessionStorage.setItem('ronniehub_verified', 'true');
+                        }
+                    });
+                }
+            } catch (e) {}
+
+            menuBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+            });
+
+            function formatTime(sec) {
+                if (!isFinite(sec)) return '0:00';
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return m + ':' + (s < 10 ? '0' : '') + s;
+            }
+
+            function openWatchView(card) {
+                const sourceEl = card.querySelector('source');
+                const videoEl = card.querySelector('video');
+                const titleText = card.querySelector('.video-title').textContent;
+                const metaText = card.querySelector('.video-meta').textContent;
+
+                mainPlayer.src = sourceEl ? sourceEl.getAttribute('src') : '';
+                if (videoEl && videoEl.getAttribute('poster')) {
+                    mainPlayer.setAttribute('poster', videoEl.getAttribute('poster'));
+                } else {
+                    mainPlayer.removeAttribute('poster');
+                }
+
+                watchTitle.textContent = titleText;
+                watchMeta.textContent = metaText;
+
+                browseView.style.display = 'none';
+                watchView.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                mainPlayer.play().then(() => {
+                    playPauseBtn.innerHTML = '&#10074;&#10074;';
+                }).catch(() => {
+                    playPauseBtn.innerHTML = '&#9654;';
+                });
+            }
+
+            function closeWatchView() {
+                mainPlayer.pause();
+                mainPlayer.removeAttribute('src');
+                mainPlayer.load();
+                watchView.classList.remove('active');
+                browseView.style.display = 'flex';
+            }
+
+            document.querySelectorAll('.video-card').forEach(card => {
+                card.addEventListener('click', () => openWatchView(card));
+            });
+
+            backBtn.addEventListener('click', closeWatchView);
+            homeLogo.addEventListener('click', closeWatchView);
+            navHome.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeWatchView();
+            });
+
+            function togglePlay() {
+                if (mainPlayer.paused) {
+                    mainPlayer.play();
+                    playPauseBtn.innerHTML = '&#10074;&#10074;';
+                } else {
+                    mainPlayer.pause();
+                    playPauseBtn.innerHTML = '&#9654;';
+                }
+            }
+
+            playPauseBtn.addEventListener('click', togglePlay);
+            mainPlayer.addEventListener('click', togglePlay);
+
+            muteBtn.addEventListener('click', () => {
+                mainPlayer.muted = !mainPlayer.muted;
+                muteBtn.innerHTML = mainPlayer.muted ? '&#128263;' : '&#128266;';
+            });
+
+            mainPlayer.addEventListener('timeupdate', () => {
+                const pct = (mainPlayer.currentTime / mainPlayer.duration) * 100 || 0;
+                progressFill.style.width = pct + '%';
+                timeDisplay.textContent = `${formatTime(mainPlayer.currentTime)} / ${formatTime(mainPlayer.duration)}`;
+            });
+
+            progressTrack.addEventListener('click', (e) => {
+                const rect = progressTrack.getBoundingClientRect();
+                const pos = (e.clientX - rect.left) / rect.width;
+                if (isFinite(mainPlayer.duration)) {
+                    mainPlayer.currentTime = pos * mainPlayer.duration;
+                }
+            });
+
+            fullscreenBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    playerBox.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen();
+                }
+            });
+
+            function filterVideos() {
+                closeWatchView();
+                const query = searchInput.value.toLowerCase();
+                document.querySelectorAll('.video-card').forEach(card => {
+                    const title = card.querySelector('.video-title').textContent.toLowerCase();
+                    card.style.display = title.includes(query) ? 'block' : 'none';
+                });
+            }
+
+            searchInput.addEventListener('keyup', filterVideos);
+            searchBtn.addEventListener('click', filterVideos);
+        });
+    </script>
+</body>
+</html>
