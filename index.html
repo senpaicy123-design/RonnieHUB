@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RonnieHUB</title>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -171,12 +173,19 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            gap: 15px;
         }
 
         .header-left {
             display: flex;
             align-items: center;
             gap: 16px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .menu-btn {
@@ -217,10 +226,47 @@
             border-radius: 6px;
         }
 
+        .upload-btn,
+        .auth-btn {
+            background-color: #242424;
+            color: #ffffff;
+            border: 1px solid #3a3a3a;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .upload-btn {
+            border-color: #ff9900;
+        }
+
+        .upload-btn:hover {
+            background-color: #ff9900;
+            color: #000000;
+        }
+
+        .auth-btn:hover {
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
+        .auth-btn.logged-in {
+            background-color: rgba(255, 153, 0, 0.16);
+            border-color: #ff9900;
+            color: #ff9900;
+        }
+
         .search-bar {
             display: flex;
             align-items: center;
-            width: 320px;
+            width: 250px;
             background-color: #1e1e1e;
             border: 1px solid #333333;
             border-radius: 20px;
@@ -249,6 +295,188 @@
             font-weight: bold;
             font-size: 0.9rem;
             cursor: pointer;
+        }
+
+        /* ================= ERROR BANNER ================= */
+        .error-banner {
+            display: none;
+            background-color: rgba(255, 77, 77, 0.14);
+            border: 1px solid #ff4d4d;
+            color: #ff8585;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .error-banner.active {
+            display: flex;
+        }
+
+        .error-link-btn {
+            background-color: #ff4d4d;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* ================= MODALS (UPLOAD & LOG IN / SIGN IN) ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: #1b1b1b;
+            border: 1px solid #333333;
+            border-radius: 14px;
+            max-width: 440px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #2b2b2b;
+            padding-bottom: 12px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            color: #ffffff;
+        }
+
+        .close-modal-btn {
+            background: transparent;
+            border: none;
+            color: #aaaaaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .close-modal-btn:hover {
+            color: #ff9900;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background-color: #121212;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            border: 1px solid #2a2a2a;
+        }
+
+        .auth-tab-btn {
+            background: transparent;
+            border: none;
+            color: #aaaaaa;
+            padding: 9px;
+            border-radius: 7px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-tab-btn.active {
+            background-color: #ff9900;
+            color: #000000;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #cccccc;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group input[type="file"] {
+            background-color: #121212;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="password"]:focus {
+            border-color: #ff9900;
+        }
+
+        .auth-status {
+            font-size: 0.85rem;
+            color: #ff6b6b;
+            min-height: 18px;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary-action {
+            width: 100%;
+            background-color: #ff9900;
+            color: #000000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary-action:hover:not(:disabled) {
+            background-color: #e68a00;
+        }
+
+        .btn-primary-action:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-logout {
+            width: 100%;
+            background-color: #262626;
+            color: #ff6b6b;
+            border: 1px solid #3d3d3d;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
         }
 
         /* ================= SIDEBAR + MAIN WRAPPER ================= */
@@ -404,7 +632,7 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            pointer-events: none; /* Clicking anywhere on the card opens the watch player */
+            pointer-events: none;
         }
 
         .play-badge {
@@ -435,7 +663,7 @@
             color: #888888;
         }
 
-        /* ================= YOUTUBE-STYLE WATCH VIEW (IMAGE 2 REFERENCE) ================= */
+        /* ================= YOUTUBE-STYLE WATCH VIEW ================= */
         .watch-view {
             display: none;
             width: 100%;
@@ -459,7 +687,6 @@
             font-size: 0.9rem;
             font-weight: 600;
             cursor: pointer;
-            transition: border-color 0.2s ease, color 0.2s ease;
         }
 
         .back-btn:hover {
@@ -485,7 +712,6 @@
             cursor: pointer;
         }
 
-        /* Custom Bottom Control Bar (Red Scrub Bar + Pill Controls like Image 2) */
         .player-controls {
             position: absolute;
             left: 0;
@@ -496,7 +722,6 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
-            transition: opacity 0.25s ease;
         }
 
         .progress-track {
@@ -506,10 +731,6 @@
             border-radius: 4px;
             cursor: pointer;
             position: relative;
-        }
-
-        .progress-track:hover {
-            height: 6px;
         }
 
         .progress-fill {
@@ -560,7 +781,6 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            transition: background-color 0.2s ease;
         }
 
         .ctrl-pill:hover {
@@ -581,10 +801,6 @@
             justify-content: center;
         }
 
-        .ctrl-icon-btn:hover {
-            background-color: rgba(255, 255, 255, 0.15);
-        }
-
         .watch-title {
             font-size: 1.45rem;
             font-weight: 700;
@@ -603,14 +819,18 @@
             }
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 820px) {
             header {
                 flex-direction: column;
-                gap: 15px;
+                align-items: stretch;
             }
-            .header-left,
-            .search-bar {
+            .header-right {
+                flex-wrap: wrap;
                 width: 100%;
+            }
+            .search-bar {
+                flex: 1;
+                min-width: 180px;
             }
             .video-grid {
                 grid-template-columns: 1fr;
@@ -653,6 +873,69 @@
         </div>
     </div>
 
+    <!-- LOG IN / SIGN IN ACCOUNT MODAL -->
+    <div class="modal-overlay" id="authOverlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="authModalTitle">Log In</h2>
+                <button type="button" class="close-modal-btn" id="closeAuthBtn">&times;</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="tabLoginBtn">Log In</button>
+                <button type="button" class="auth-tab-btn" id="tabSignupBtn">Sign In (New Acc)</button>
+            </div>
+
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="authUsername">Username *</label>
+                    <input type="text" id="authUsername" placeholder="Enter username..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="authPassword">Password *</label>
+                    <input type="password" id="authPassword" placeholder="Enter password..." required>
+                </div>
+
+                <div class="auth-status" id="authStatus"></div>
+
+                <button type="submit" class="btn-primary-action" id="authSubmitBtn">Continue</button>
+                <button type="button" class="btn-logout" id="logoutBtn" style="display: none;">Log Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- UPLOAD VIDEO & PHOTO MODAL -->
+    <div class="modal-overlay" id="uploadOverlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Upload Video &amp; Photo</h2>
+                <button type="button" class="close-modal-btn" id="closeUploadBtn">&times;</button>
+            </div>
+
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label for="uploadTitle">Video Title *</label>
+                    <input type="text" id="uploadTitle" placeholder="Enter video title..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="uploadVideoFile">Select Video File (.mp4, .webm) *</label>
+                    <input type="file" id="uploadVideoFile" accept="video/*" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="uploadThumbFile">Upload Thumbnail Photo (.jpg, .png) *</label>
+                    <input type="file" id="uploadThumbFile" accept="image/*" required>
+                </div>
+
+                <div class="auth-status" id="uploadStatus"></div>
+
+                <button type="submit" class="btn-primary-action" id="publishBtn">Publish Video</button>
+            </form>
+        </div>
+    </div>
+
     <!-- MAIN HEADER -->
     <header>
         <div class="header-left">
@@ -660,9 +943,13 @@
             <h1 id="homeLogo"><span class="ronnie">Ronnie</span><span class="hub">HUB</span></h1>
         </div>
 
-        <div class="search-bar">
-            <input type="text" id="searchInput" placeholder="Search videos...">
-            <button type="button" id="searchBtn">Search</button>
+        <div class="header-right">
+            <button type="button" class="auth-btn" id="openAuthBtn">&#128100; Log In</button>
+            <button type="button" class="upload-btn" id="openUploadBtn">&#43; Upload</button>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search videos...">
+                <button type="button" id="searchBtn">Search</button>
+            </div>
         </div>
     </header>
 
@@ -679,7 +966,13 @@
         </aside>
 
         <main>
-            <!-- ================= YOUTUBE-STYLE WATCH VIEW (Opens when clicking any card) ================= -->
+            <!-- ERROR BANNER WHEN NO ACCOUNT IS FOUND -->
+            <div class="error-banner" id="errorBanner">
+                <span id="errorBannerText">Error: No account found. Please create an account or log in before uploading.</span>
+                <button type="button" class="error-link-btn" id="errorCreateAccBtn">Create Account</button>
+            </div>
+
+            <!-- WATCH VIEW -->
             <section class="watch-view" id="watchView">
                 <button type="button" class="back-btn" id="backBtn">&#8592; Back to Videos</button>
 
@@ -709,7 +1002,7 @@
                 <div class="watch-meta" id="watchMeta">1.2K views • 2 days ago</div>
             </section>
 
-            <!-- ================= HOME BROWSE VIEW ================= -->
+            <!-- HOME BROWSE VIEW -->
             <div id="browseView" style="display: flex; flex-direction: column; gap: 22px; width: 100%;">
                 <div class="ad-container">
                     <span class="ad-label">Advertisement</span>
@@ -724,9 +1017,9 @@
                     <h2>Featured Videos</h2>
                 </div>
 
-                <div class="video-grid">
+                <div class="video-grid" id="videoGrid">
 
-                    <!-- Card 1 -->
+                    <!-- 1 -->
                     <div class="video-card">
                         <div class="media-wrapper">
                             <video muted preload="metadata" poster="my-cover.jpg">
@@ -740,7 +1033,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 2 -->
+                    <!-- 2 -->
                     <div class="video-card">
                         <div class="media-wrapper">
                             <video muted preload="metadata" poster="oten.jpg">
@@ -754,10 +1047,10 @@
                         </div>
                     </div>
 
-                    <!-- Card 3 -->
+                    <!-- 3 -->
                     <div class="video-card">
                         <div class="media-wrapper">
-                            <video muted preload="metadata" poster="asd.png">
+                            <video muted preload="metadata" poster="azs.jpg">
                                 <source src="video3.mp4" type="video/mp4">
                             </video>
                             <span class="play-badge">&#9654; Watch</span>
@@ -768,7 +1061,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 4 -->
+                    <!-- 4 -->
                     <div class="video-card">
                         <div class="media-wrapper">
                             <video muted preload="metadata" poster="xwe.jpg">
@@ -782,7 +1075,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 5 -->
+                    <!-- 5 -->
                     <div class="video-card">
                         <div class="media-wrapper">
                             <video muted preload="metadata" poster="zzz.jpg">
@@ -796,7 +1089,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 6 -->
+                    <!-- 6 -->
                     <div class="video-card">
                         <div class="media-wrapper">
                             <video muted preload="metadata" poster="aswes.jpg">
@@ -816,13 +1109,55 @@
     </div>
 
     <script>
+        // ================= SUPABASE DATABASE CONNECTION =================
+        const SUPABASE_URL = 'https://doicjwwembxopfybiiew.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvaWNqd3dlbWJ4b3BmeWJpaWV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMDQ3MjEsImV4cCI6MjExMTc4MDcyMX0.6Wh9S7Nwa_gpYrDNpuueP1AYn57fY98vNV3Qv7QlpoU';
+        const isSupabaseConfigured =
+                SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
+                SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+                window.supabase;
+
+        const db = isSupabaseConfigured
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
         document.addEventListener('DOMContentLoaded', () => {
             const ageCheckbox = document.getElementById('ageVerifiedToggle');
             const menuBtn = document.getElementById('menuBtn');
             const sidebar = document.getElementById('sidebar');
             const searchInput = document.getElementById('searchInput');
             const searchBtn = document.getElementById('searchBtn');
+            const videoGrid = document.getElementById('videoGrid');
 
+            const errorBanner = document.getElementById('errorBanner');
+            const errorBannerText = document.getElementById('errorBannerText');
+            const errorCreateAccBtn = document.getElementById('errorCreateAccBtn');
+
+            // Auth Modal Elements
+            const openAuthBtn = document.getElementById('openAuthBtn');
+            const closeAuthBtn = document.getElementById('closeAuthBtn');
+            const authOverlay = document.getElementById('authOverlay');
+            const authModalTitle = document.getElementById('authModalTitle');
+            const tabLoginBtn = document.getElementById('tabLoginBtn');
+            const tabSignupBtn = document.getElementById('tabSignupBtn');
+            const authForm = document.getElementById('authForm');
+            const authUsername = document.getElementById('authUsername');
+            const authPassword = document.getElementById('authPassword');
+            const authStatus = document.getElementById('authStatus');
+            const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            let authMode = 'login';
+
+            // Upload Modal Elements
+            const openUploadBtn = document.getElementById('openUploadBtn');
+            const closeUploadBtn = document.getElementById('closeUploadBtn');
+            const uploadOverlay = document.getElementById('uploadOverlay');
+            const uploadForm = document.getElementById('uploadForm');
+            const uploadStatus = document.getElementById('uploadStatus');
+            const publishBtn = document.getElementById('publishBtn');
+
+            // Watch Player Elements
             const browseView = document.getElementById('browseView');
             const watchView = document.getElementById('watchView');
             const playerBox = document.getElementById('playerBox');
@@ -840,6 +1175,211 @@
             const progressFill = document.getElementById('progressFill');
             const fullscreenBtn = document.getElementById('fullscreenBtn');
 
+            function showErrorBanner(message) {
+                errorBannerText.textContent = message;
+                errorBanner.classList.add('active');
+            }
+
+            function hideErrorBanner() {
+                errorBanner.classList.remove('active');
+            }
+
+            function getActiveUser() {
+                try {
+                    return localStorage.getItem('ronniehub_active_user') || '';
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            function setActiveUser(username) {
+                try {
+                    if (username) {
+                        localStorage.setItem('ronniehub_active_user', username);
+                    } else {
+                        localStorage.removeItem('ronniehub_active_user');
+                    }
+                } catch (e) {}
+                updateAuthUI();
+            }
+
+            function updateAuthUI() {
+                const activeUser = getActiveUser();
+                if (activeUser) {
+                    openAuthBtn.innerHTML = `&#128100; ${activeUser}`;
+                    openAuthBtn.classList.add('logged-in');
+                    logoutBtn.style.display = 'block';
+                    hideErrorBanner();
+                } else {
+                    openAuthBtn.innerHTML = '&#128100; Log In';
+                    openAuthBtn.classList.remove('logged-in');
+                    logoutBtn.style.display = 'none';
+                }
+            }
+
+            function setAuthMode(mode, prefillStatus = '') {
+                authMode = mode;
+                authStatus.textContent = prefillStatus;
+                if (mode === 'login') {
+                    authModalTitle.textContent = 'Log In';
+                    tabLoginBtn.classList.add('active');
+                    tabSignupBtn.classList.remove('active');
+                } else {
+                    authModalTitle.textContent = 'Sign In (Create Account)';
+                    tabSignupBtn.classList.add('active');
+                    tabLoginBtn.classList.remove('active');
+                }
+            }
+
+            function openAuthModal(mode = 'login', statusMsg = '') {
+                setAuthMode(mode, statusMsg);
+                authOverlay.classList.add('active');
+            }
+
+            openAuthBtn.addEventListener('click', () => {
+                const activeUser = getActiveUser();
+                openAuthModal('login', activeUser ? `Signed in as ${activeUser}` : '');
+            });
+
+            errorCreateAccBtn.addEventListener('click', () => {
+                openAuthModal('signup', 'Create an account to unlock uploading.');
+            });
+
+            closeAuthBtn.addEventListener('click', () => authOverlay.classList.remove('active'));
+            authOverlay.addEventListener('click', (e) => {
+                if (e.target === authOverlay) authOverlay.classList.remove('active');
+            });
+
+            tabLoginBtn.addEventListener('click', () => setAuthMode('login'));
+            tabSignupBtn.addEventListener('click', () => setAuthMode('signup'));
+
+            // ================= DATABASE ACCOUNT SIGN UP & LOG IN =================
+            authForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = authUsername.value.trim();
+                const password = authPassword.value;
+
+                if (!username || !password) {
+                    authStatus.textContent = 'Please enter both username and password.';
+                    return;
+                }
+
+                if (!db) {
+                    authStatus.textContent = 'Database not connected yet. Add your Supabase URL & Key in index.html.';
+                    return;
+                }
+
+                authSubmitBtn.disabled = true;
+                authStatus.textContent = 'Connecting to database...';
+
+                try {
+                    if (authMode === 'signup') {
+                        const { data: existing } = await db
+                            .from('accounts')
+                            .select('username')
+                            .eq('username', username)
+                            .maybeSingle();
+
+                        if (existing) {
+                            authStatus.textContent = 'Username already taken. Choose another or Log In.';
+                            authSubmitBtn.disabled = false;
+                            return;
+                        }
+
+                        const { error } = await db
+                            .from('accounts')
+                            .insert([{ username, password }]);
+
+                        if (error) {
+                            authStatus.textContent = 'Error creating account: ' + error.message;
+                            authSubmitBtn.disabled = false;
+                            return;
+                        }
+
+                        setActiveUser(username);
+                        authForm.reset();
+                        authOverlay.classList.remove('active');
+                    } else {
+                        const { data: account, error } = await db
+                            .from('accounts')
+                            .select('username, password')
+                            .eq('username', username)
+                            .maybeSingle();
+
+                        if (error || !account) {
+                            authStatus.textContent = 'Error: No account found. Switch to Sign In (New Acc) to create one.';
+                            authSubmitBtn.disabled = false;
+                            return;
+                        }
+
+                        if (account.password !== password) {
+                            authStatus.textContent = 'Error: Incorrect password.';
+                            authSubmitBtn.disabled = false;
+                            return;
+                        }
+
+                        setActiveUser(username);
+                        authForm.reset();
+                        authOverlay.classList.remove('active');
+                    }
+                } catch (err) {
+                    authStatus.textContent = 'Network error. Please try again.';
+                } finally {
+                    authSubmitBtn.disabled = false;
+                }
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                setActiveUser('');
+                authStatus.textContent = 'Logged out.';
+            });
+
+            updateAuthUI();
+
+            // ================= LOAD COMMUNITY VIDEOS FROM DATABASE =================
+            function createVideoCard(title, videoUrl, thumbUrl, metaText) {
+                const newCard = document.createElement('div');
+                newCard.className = 'video-card';
+                newCard.innerHTML = `
+                    <div class="media-wrapper">
+                        <video muted preload="metadata" poster="${thumbUrl}">
+                            <source src="${videoUrl}" type="video/mp4">
+                        </video>
+                        <span class="play-badge">&#9654; Watch</span>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title"></div>
+                        <div class="video-meta"></div>
+                    </div>
+                `;
+                newCard.querySelector('.video-title').textContent = title;
+                newCard.querySelector('.video-meta').textContent = metaText;
+                newCard.addEventListener('click', () => openWatchView(newCard));
+                return newCard;
+            }
+
+            async function loadDatabaseVideos() {
+                if (!db) return;
+                const { data, error } = await db
+                    .from('videos')
+                    .select('*')
+                    .order('created_at', { ascending: true });
+
+                if (!error && data) {
+                    data.forEach(item => {
+                        const card = createVideoCard(
+                            item.title,
+                            item.video_url,
+                            item.thumb_url,
+                            `${item.views || 1} views • by ${item.uploader}`
+                        );
+                        videoGrid.append(card);
+                    });
+                }
+            }
+
+            loadDatabaseVideos();
+
             try {
                 if (sessionStorage.getItem('ronniehub_verified') === 'true' && ageCheckbox) {
                     ageCheckbox.checked = true;
@@ -855,6 +1395,115 @@
 
             menuBtn.addEventListener('click', () => {
                 sidebar.classList.toggle('collapsed');
+            });
+
+            // Require an account before opening Upload modal
+            openUploadBtn.addEventListener('click', async () => {
+                const activeUser = getActiveUser();
+
+                if (!activeUser) {
+                    showErrorBanner('Error: No account found. Please create an account first before uploading.');
+                    openAuthModal('signup', 'Error: No account found. Create an account below to upload.');
+                    return;
+                }
+
+                if (db) {
+                    const { data: account } = await db
+                        .from('accounts')
+                        .select('username')
+                        .eq('username', activeUser)
+                        .maybeSingle();
+
+                    if (!account) {
+                        setActiveUser('');
+                        showErrorBanner('Error: No account found in database. Please create an account.');
+                        openAuthModal('signup', 'Error: No account found. Create an account below to upload.');
+                        return;
+                    }
+                }
+
+                hideErrorBanner();
+                uploadStatus.textContent = '';
+                uploadOverlay.classList.add('active');
+            });
+
+            closeUploadBtn.addEventListener('click', () => uploadOverlay.classList.remove('active'));
+            uploadOverlay.addEventListener('click', (e) => {
+                if (e.target === uploadOverlay) uploadOverlay.classList.remove('active');
+            });
+
+            // ================= UPLOAD VIDEO & PHOTO TO CLOUD DATABASE =================
+            uploadForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const activeUser = getActiveUser();
+                if (!activeUser) {
+                    uploadOverlay.classList.remove('active');
+                    showErrorBanner('Error: No account found. Please create an account first before uploading.');
+                    openAuthModal('signup', 'Error: No account found. Create an account below to upload.');
+                    return;
+                }
+
+                if (!db) {
+                    uploadStatus.textContent = 'Database not connected yet. Add your Supabase URL & Key in index.html.';
+                    return;
+                }
+
+                const title = document.getElementById('uploadTitle').value.trim();
+                const videoFile = document.getElementById('uploadVideoFile').files[0];
+                const thumbFile = document.getElementById('uploadThumbFile').files[0];
+                const MAX_VIDEO_MB = 45;
+                if (!title || !videoFile || !thumbFile) return;
+
+
+                if (videoFile.size > MAX_VIDEO_MB * 1024 * 1024) {
+                    uploadStatus.textContent = `Video is too large. Please keep videos under ${MAX_VIDEO_MB} MB.`;
+                return;
+                }
+                
+
+                publishBtn.disabled = true;
+                uploadStatus.textContent = 'Uploading video & photo to database...';
+
+                try {
+                    const stamp = Date.now();
+                    const videoPath = `videos/${stamp}_${videoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                    const thumbPath = `thumbs/${stamp}_${thumbFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+
+                    const { error: vidErr } = await db.storage.from('media').upload(videoPath, videoFile);
+                    if (vidErr) throw vidErr;
+
+                    const { error: imgErr } = await db.storage.from('media').upload(thumbPath, thumbFile);
+                    if (imgErr) throw imgErr;
+
+                    const { data: vidUrlData } = db.storage.from('media').getPublicUrl(videoPath);
+                    const { data: imgUrlData } = db.storage.from('media').getPublicUrl(thumbPath);
+
+                    const videoUrl = vidUrlData.publicUrl;
+                    const thumbUrl = imgUrlData.publicUrl;
+
+                    const { error: dbErr } = await db.from('videos').insert([{
+                        title,
+                        video_url: videoUrl,
+                        thumb_url: thumbUrl,
+                        uploader: activeUser,
+                        views: 1
+                    }]);
+
+                    if (dbErr) throw dbErr;
+
+                    const newCard = createVideoCard(title, videoUrl, thumbUrl, `1 views • by ${activeUser}`);
+                    videoGrid.append(newCard);
+
+                    uploadForm.reset();
+                    uploadStatus.textContent = '';
+                    uploadOverlay.classList.remove('active');
+                    closeWatchView();
+                } catch (err) {
+                    uploadStatus.textContent = 'Upload failed: ' + (err.message || 'Check storage bucket policies.');
+                } finally {
+                    publishBtn.disabled = false;
+                }
             });
 
             function formatTime(sec) {
